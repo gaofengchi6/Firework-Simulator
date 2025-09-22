@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ShapeLibrary
 {
     public struct Colour : IEquatable<Colour>
