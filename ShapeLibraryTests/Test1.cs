@@ -4,7 +4,7 @@ using ShapeLibrary;
 namespace ShapeLibraryTests;
 
 [TestClass]
-public sealed class ColourTests
+public sealed class Test1
 {
     [TestMethod]
     public void Constructor_ValidValues_AssignProperly()
