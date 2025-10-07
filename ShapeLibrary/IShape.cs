@@ -9,7 +9,7 @@ namespace ShapeLibrary;
 /// <summary>
 /// Represents any geometric shape
 /// </summary>
-public  interface IShape
+public interface IShape
 { 
     /// <summary>
     /// The vertices that make up the shape.

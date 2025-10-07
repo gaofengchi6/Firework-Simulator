@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
+[assembly: InternalsVisibleTo("ShapeLibraryTests")]
 namespace ShapeLibrary;
 
-public class Rectangle : IRectangle
+internal class Rectangle : IRectangle
 {
     private List<Vector>? _vertices;
 
