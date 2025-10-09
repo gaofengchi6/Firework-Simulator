@@ -38,14 +38,9 @@ public class RectangleTest
     public void Vertices_ShouldBeLazyInitialized_AndCached()
     {
         Colour colour  = new Colour(1,1,1);
-        // Arrange
         var rect = new Rectangle(1, 2, 3, 4, colour);
-
-        // Act
         var v1 = rect.Vertices;
         var v2 = rect.Vertices;
-
-        // Assert ¡ª same object reference (cached list)
         Assert.AreSame(v1, v2);
     }
 
