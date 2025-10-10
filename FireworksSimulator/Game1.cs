@@ -5,14 +5,18 @@ using DrawingLibrary.Input;
 using DrawingLibrary.Graphics;
 using DrawingLibrary;
 using ShapeLibrary;
+using System.Diagnostics;
 using System.Collections.Generic;
+using Fireworks;
 namespace FireworksSimulator;
 
 public class Game1 : Game
 {
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
-    private List<IShape> _circles;
+    private List<IShape> _shapes;
+    private List<IParticle> _particles;
+
     private ICustomMouse _customMouse;
     private IScreen _screen;
     private ISpritesRenderer _spritesRenderer;
@@ -31,8 +35,8 @@ public class Game1 : Game
 
     protected override void Initialize()
     {
-        // TODO: Add your initialization logic here
-        _circles = new List<IShape>();
+        _shapes = new List<IShape>();
+        _particles = new List<IParticle>();
         _customMouse = CustomMouse.Instance;
         base.Initialize();
     }
@@ -45,8 +49,6 @@ public class Game1 : Game
         _shapesRenderer = new ShapesRenderer(GraphicsDevice);
 
         _screen = new Screen(GraphicsDevice, 1280, 720);
-
-        // TODO: use this.Content to load your game content here
     }
 
     protected override void Update(GameTime gameTime)
@@ -58,9 +60,34 @@ public class Game1 : Game
             if (pos.HasValue)
             {
                 Vector2 p = pos.Value;
-                Colour colour = new Colour(100, 150, 200);
-                _circles.Add(ShapesFactory.CreateCircle(p.X, p.Y, 100f, colour, 6));
+                Colour colour = new Colour(110, 110, 100);
+                _particles.Add(ParticleFactory.Create(p.X, p.Y, colour));
             }
+        }
+        for (int i = _particles.Count - 1; i >= 0; i--)
+        {
+            _particles[i].Update();
+            if (_particles[i].Done)
+                _particles.RemoveAt(i);
+        }
+
+
+        if (_customMouse.IsRightButtonClicked())
+        {
+            Vector2? pos = _customMouse.GetScreenPosition(_screen);
+            if (pos.HasValue) 
+            {
+                Vector2 p = pos.Value;
+                Colour colour = new Colour(110, 110, 100);
+                var rectangle = ShapesFactory.CreateRectangle(p.X, p.Y, 50f, 80f, colour);
+                _shapes.Add(rectangle);
+            }
+        }
+
+
+        if (_customMouse.IsMiddleButtonClicked()) 
+        {
+            _shapes.Clear();
         }
         base.Update(gameTime);
     }
@@ -69,17 +96,18 @@ public class Game1 : Game
     {
         _screen.Set();
         _shapesRenderer.Begin();
-        foreach (var circle in _circles) 
+        foreach (var shape in _shapes) 
         {
-            _shapesRenderer.DrawShape(circle, 0.8f);
+   
+            _shapesRenderer.DrawShape(shape, 3.0f);
         }
+        foreach (var particle in _particles)
+            _shapesRenderer.DrawShape(particle.Circle, 3.0f);
+
+
         _shapesRenderer.End();
         _screen.UnSet();
         _screen.Present(_spritesRenderer, textureFiltering: true);
-       
-
-
-        // TODO: Add your drawing code here
 
         base.Draw(gameTime);
     }

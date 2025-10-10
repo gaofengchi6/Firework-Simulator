@@ -32,7 +32,7 @@ internal class Circle : ICircle
         {
             if (_vertices == null)
             {
-                _vertices = new List<Vector>(6);
+                _vertices = new List<Vector>(NumberOfPoints);
                 float angleStep = (float)(2 * Math.PI / NumberOfPoints);
                 for (int i = 0; i < NumberOfPoints; i++)
                 {
