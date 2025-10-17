@@ -1,6 +1,8 @@
 using System;
 using ShapeLibrary;
+using System.Runtime.CompilerServices;
 
+[assembly: InternalsVisibleTo("FireworksTests")]
 namespace Fireworks
 {
     internal class Particle : IParticle
