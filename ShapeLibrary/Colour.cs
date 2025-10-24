@@ -84,5 +84,14 @@ namespace ShapeLibrary
                 return 255;
             return value;
         }
+
+        public static Colour RandomColour()
+        {
+            Random random = new Random();
+            int red = random.Next(0, 256);
+            int green = random.Next(0, 256);
+            int blue = random.Next(0, 256);
+            return new Colour(red, green, blue);
+        }
     }
 }
