@@ -1,41 +1,75 @@
-namespace Fireworks
-internal class Firework : IFirework
+using ShapeLibrary;
+using System.Diagnostics;
+namespace Fireworks;
+sealed class Firework : IFirework
 {
-    public float Width {  get; set; }
-    public float Height {  get; set; }
-    public Particle LaunchParticle { get; set; }
-    private List<IParticle> _explodedParticles;
-    public IExplosionPattern ExplosionPattern { get; set; }
-    public Firework(float width, float height, Colour colour, IExplosionPattern explosionPattern) 
+    private static readonly Random random = new Random();
+    private readonly int _width, _height;
+    private readonly IExplosionPattern _pattern;
+    public IParticle Launcher { get; set; }
+    public bool Exploded { get; private set; }
+    public List<IParticle> Particles { get; private set; }
+    public Firework(int width, int height, Colour colour, IExplosionPattern pattern)
     {
-        Width = width;
-        Height = height;
-        ExplosionPattern = explosionPattern;
-        float lifespan = Random.Range(15f, 100f);
-        float x = Random.Range(0f, width);
-        float y = Random.Range(0f, height);
-        LaunchParticle = new Particle(x, y, colour, lifespan,explosionPattern.LaunchVelocity);
-    }
-    public Firework(fload width, float height, float x, float y, Colour colour, float lifespan, IExplosionPattern explosionPattern) 
-    {
-        Width = width;
-        Height = height;
-        ExplosionPattern = explosionPattern;
-        LaunchParticle = new Particle(x, y, colour, lifespan, explosionPattern.LaunchVelocity);
-    }
+        _width = width;
+        _height = height;
+        _pattern = pattern;
+        Particles = new List<IParticle>();
 
-    public void Explode()
+        float x = random.Next(0, width);
+        float y = height;
+        float lifespan = random.Next(15, 100); 
+
+        Launcher = new Particle(x, y, colour, lifespan, pattern.LaunchVelocity);
+    }
+    public Firework(int width, int height, float x, float y, Colour colour, float lifespan, IExplosionPattern pattern)
     {
-        if (LaunchParticle.Lifespan <= 0)
+        _width = width;
+        _height = height;
+        _pattern = pattern;
+        Particles = new List<IParticle>();
+
+        Launcher = new Particle(x, y, colour, lifespan, pattern.LaunchVelocity);
+    }
+    public void Update()
+    {
+        if (!Exploded)
         {
-            _explodedParticles = new List<IParticle>(ExplosionPattern.NumberOfParticles);
-            float lifespan = Random.Range(15f, 100f);
-            foreach (Particle particle in _explodedParticles)
+            Launcher.Update();
+            if (Launcher.Done)
+                Explode();
+        }
+        else
+        {
+            for (int i = Particles.Count - 1; i >= 0; i--)
             {
-                particle = new Particle(LaunchParticle.x,  LaunchParticle.y, LaunchParticle.Colour, lifespan, ExplosionPattern.ExplosionVelocity)
+                Particles[i].Update();
+                if (Particles[i].Done)
+                    Particles.RemoveAt(i);
             }
         }
     }
+    public void Launch()
+    {
+    }
+    private void Explode()
+    {
+        Exploded = true;
+        var baseVelocity = Launcher.Velocity;
+        for (int i = 0; i < _pattern.NumberOfParticles; i++)
+        {
+            Vector explosionVel = new ExplosionPattern().ExplosionVelocity;
 
+            var particle = new Particle(
+                Launcher.Position.X,
+                Launcher.Position.Y,
+                Colour.RandomColour(),
+                100f,
+                explosionVel
+            );
+
+            Particles.Add(particle);
+        }
+    }
 
 }

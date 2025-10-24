@@ -8,7 +8,8 @@ namespace Fireworks
     internal class Particle : IParticle
     {
         private static readonly Vector Gravity = new Vector(0f, 0.2f);
-        public float Lifespan { get; private set; }
+        private float _lifespan;
+
         public Vector Position { get; private set; }
         public Vector Velocity { get; private set; }
         public Vector Acceleration { get; private set; }
@@ -23,7 +24,7 @@ namespace Fireworks
             Velocity = initialVelocity;
             Acceleration = new Vector(0f, 0f);
             Colour = colour;
-            Lifespan = initialLifespan;
+            _lifespan = initialLifespan;
 
             Circle = ShapesFactory.CreateCircle(x, y, 2f, colour, 10);
         }
@@ -47,9 +48,9 @@ namespace Fireworks
             Velocity += Acceleration;
             Position += Velocity;
 
-            Circle = ShapesFactory.CreateCircle(Position.X, Position.Y, 2f, Colour, 10);
+            Circle = ShapesFactory.CreateCircle(Position.X, Position.Y, 1.5f, Colour, 10);
             Acceleration = new Vector(0, 0);
-            Lifespan -= 1f;
+            _lifespan -= 1f;
         }
     }
 }
