@@ -1,0 +1,10 @@
+• FireworksSimulator
+	o Fireworks
+		o ShapeLibrary
+	o DrawingLibrary
+		o ShapeLibrary （to draw shape)
+
+	
+
+• ShapeLibraryTests
+	o ShapeLibrary

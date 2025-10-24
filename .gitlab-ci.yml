@@ -1,0 +1,51 @@
+image: mcr.microsoft.com/dotnet/sdk:9.0
+
+stages:
+  - build
+  - test
+  - publish
+
+variables:
+  SOLUTION_NAME: "FireworksSimulator/FireworksSimulator.sln"
+
+build_debug:
+  stage: build
+  script:
+    - dotnet restore $SOLUTION_NAME
+    - dotnet build $SOLUTION_NAME -c Debug --no-restore
+
+build_release:
+  stage: build
+  script:
+    - dotnet restore $SOLUTION_NAME
+    - dotnet build $SOLUTION_NAME -c Release --no-restore
+
+test:
+  stage: test
+  script:
+    - dotnet test ShapeLibraryTests/ShapeLibraryTests.csproj -c Release --logger "trx;LogFileName=test_results.trx" --no-build
+  artifacts:
+    when: always
+    paths:
+      - "**/TestResults/*.trx"
+    reports:
+      junit: "**/TestResults/*.trx"
+
+publish_game:
+  stage: publish
+  script:
+    - dotnet restore $SOLUTION_NAME
+    - dotnet tool restore
+    # Publish as framework-dependent application
+    - dotnet publish FireworksSimulator/FireworksSimulator.csproj -c Release -r win-x64 --self-contained false -o publish/win-x64 -p:DebugType=None -p:DebugSymbols=false
+    
+    - tar -C publish/win-x64 -cvf Game.tar .
+
+    - echo "Contents of published folder:"
+    - ls -la publish/win-x64/
+    - find publish/win-x64/ -name "*.exe" -type f
+
+  artifacts:
+    when: on_success
+    paths:
+      - Game.tar
