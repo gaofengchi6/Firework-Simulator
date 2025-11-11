@@ -79,6 +79,16 @@ namespace FireworksSimulator
                 var firework = FireworkFactory.CreateFirework();
                 _fireworkEnvironment.AddFirework(firework);
             }
+            if (_customKeyboard.IsKeyClicked(Keys.C))
+            {
+                var firework = FireworkFactory.CreateCircleFirework();
+                _fireworkEnvironment.AddFirework(firework);
+            }
+            if (_customKeyboard.IsKeyClicked(Keys.R))
+            {
+                var firework = FireworkFactory.CreateRectangleFireWork();
+                _fireworkEnvironment.AddFirework(firework);
+            }
 
             _fireworkEnvironment.Update();
 

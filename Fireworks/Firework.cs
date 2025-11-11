@@ -1,9 +1,10 @@
 using ShapeLibrary;
 using System.Diagnostics;
 namespace Fireworks;
-sealed class Firework : IFirework
+
+public sealed class Firework : IFirework
 {
-    private static readonly Random random = new Random();
+    private static readonly Random _random = new Random();
     private readonly int _width, _height;
     private readonly IExplosionPattern _pattern;
     public IParticle Launcher { get; set; }
@@ -16,9 +17,9 @@ sealed class Firework : IFirework
         _pattern = pattern;
         Particles = new List<IParticle>();
 
-        float x = random.Next(0, width);
+        float x = _random.Next(0, width);
         float y = height;
-        float lifespan = random.Next(15, 100); 
+        float lifespan = _random.Next(15, 100);
 
         Launcher = new Particle(x, y, colour, lifespan, pattern.LaunchVelocity);
     }
@@ -56,20 +57,29 @@ sealed class Firework : IFirework
     {
         Exploded = true;
         var baseVelocity = Launcher.Velocity;
+
         for (int i = 0; i < _pattern.NumberOfParticles; i++)
         {
-            Vector explosionVel = new ExplosionPattern().ExplosionVelocity;
+            Vector explosionVel;
+
+            if (_pattern is ShapeExplosionPattern shapePattern)
+            {
+                explosionVel = shapePattern.ExplosionDirections[i];
+            }
+            else
+            {
+                explosionVel = new ExplosionPattern().ExplosionVelocity;
+            }
 
             var particle = new Particle(
                 Launcher.Position.X,
                 Launcher.Position.Y,
                 Colour.RandomColour(),
-                100f,
-                explosionVel
+                _random.Next(15, 100),
+                baseVelocity + explosionVel
             );
 
             Particles.Add(particle);
         }
     }
-
 }
