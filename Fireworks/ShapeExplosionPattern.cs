@@ -23,34 +23,34 @@ namespace Fireworks
 			NumberOfParticles = ExplosionDirections.Count;
 		}
 
-		private List<Vector> ConvertVerticesToDirections(IShape shape, float magnitude)
-		{
-			var dirs = new List<Vector>();
+        private List<Vector> ConvertVerticesToDirections(IShape shape, float magnitude)
+        {
+            var dirs = new List<Vector>();
+            float cx = 0, cy = 0;
+            foreach (var v in shape.Vertices)
+            {
+                cx += v.X;
+                cy += v.Y;
+            }
+            cx /= shape.Vertices.Count;
+            cy /= shape.Vertices.Count;
 
-			float cx = 0, cy = 0;
-			foreach (var v in shape.Vertices)
-			{
-				cx += v.X;
-				cy += v.Y;
-			}
-			cx /= shape.Vertices.Count;
-			cy /= shape.Vertices.Count;
+            foreach (var v in shape.Vertices)
+            {
+                Vector dir = new Vector(v.X - cx, v.Y - cy);
+                float length = (float)Math.Sqrt(dir.X * dir.X + dir.Y * dir.Y);
+                if (length > 0)
+                {
+                    dir *= (magnitude / length);
+                }
+                dir += new Vector(
+                    (float)(_random.NextDouble() * 0.5 - 0.25f),
+                    (float)(_random.NextDouble() * 0.5 - 0.25f)
+                );
+                dirs.Add(dir);
+            }
 
-			foreach (var v in shape.Vertices)
-			{
-				Vector dir = new Vector(v.X - cx, v.Y - cy);
-				float length = (float)Math.Sqrt(dir.X * dir.X + dir.Y * dir.Y);
-				if (length > 0)
-					dir = new Vector(dir.X / length, dir.Y / length);
-				dir *= magnitude;
-				dir += new Vector(
-					(float)(_random.NextDouble() * 0.5 - 0.25f),
-					(float)(_random.NextDouble() * 0.5 - 0.25f)
-				);
-				dirs.Add(dir);
-			}
-
-			return dirs;
-		}
-	}
+            return dirs;
+        }
+    }
 }

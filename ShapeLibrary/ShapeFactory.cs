@@ -12,6 +12,8 @@ public class ShapesFactory
         IRectangle rectangle = new Rectangle(x, y, width, height, colour);
         return rectangle;
     }
-
-        
+    public static IShape CreateStar(float centerX, float centerY, float outerRadius, float innerRadius, Colour colour, int points = 5)
+    {
+        return new Star(centerX, centerY, outerRadius, innerRadius, colour, points);
+    }
 }
