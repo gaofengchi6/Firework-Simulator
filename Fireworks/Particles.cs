@@ -37,7 +37,7 @@ namespace Fireworks
 
         public void ApplyVelocity(Vector velocity)
         {
-            //Velocity += velocity;
+            Velocity += velocity;
         }
 
 
@@ -49,7 +49,7 @@ namespace Fireworks
             Position += Velocity;
 
             Circle = ShapesFactory.CreateCircle(Position.X, Position.Y, 1.5f, Colour, 10);
-            //Acceleration = new Vector(0, 0);
+            Acceleration = new Vector(0, 0);
             _lifespan -= 1f;
         }
     }

@@ -3,7 +3,7 @@ using System;
 
 namespace Fireworks
 {
-    sealed class ExplosionPattern : IExplosionPattern
+    internal class ExplosionPattern : IExplosionPattern
     {
         private static readonly Random _random = new Random();
 

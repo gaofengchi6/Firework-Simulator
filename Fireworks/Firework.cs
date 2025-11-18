@@ -2,7 +2,7 @@ using ShapeLibrary;
 using System.Diagnostics;
 namespace Fireworks;
 
-public sealed class Firework : IFirework
+internal class Firework : IFirework
 {
     private static readonly Random _random = new Random();
     private readonly int _width, _height;
@@ -66,9 +66,18 @@ public sealed class Firework : IFirework
             {
                 explosionVel = shapePattern.ExplosionDirections[i];
             }
+            else if (_pattern is SpiralExplosionPattern spiralPattern)
+            {
+                explosionVel = spiralPattern.ExplosionDirections[i];
+            }
             else
             {
-                explosionVel = new ExplosionPattern().ExplosionVelocity;
+                float angle = (float)(i * (2 * Math.PI / _pattern.NumberOfParticles));
+                float speed = (float)(_random.NextDouble() * 3 + 2);
+                explosionVel = new Vector(
+                    (float)Math.Cos(angle) * speed,
+                    (float)Math.Sin(angle) * speed
+                );
             }
 
             var particle = new Particle(
