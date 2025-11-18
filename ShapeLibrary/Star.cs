@@ -28,10 +28,12 @@ namespace ShapeLibrary
                 if (_vertices == null)
                 {
                     _vertices = new List<Vector>();
-                    float angleStep = (float)(Math.PI / Points);
+                    float angleStep = (float)(2 * Math.PI / (Points * 2));
+                    float startAngle = -MathF.PI / 2;
+
                     for (int i = 0; i < Points * 2; i++)
                     {
-                        float angle = i * angleStep;
+                        float angle = startAngle + i * angleStep;
                         float radius = i % 2 == 0 ? OuterRadius : InnerRadius;
                         float x = Center.X + radius * (float)Math.Cos(angle);
                         float y = Center.Y + radius * (float)Math.Sin(angle);

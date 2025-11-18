@@ -18,10 +18,12 @@ namespace FireworksSimulator
         private SpriteBatch _spriteBatch;
 
         private ICustomKeyboard _customKeyboard;
+        private ICustomMouse _customMouse;
         private IScreen _screen;
         private ISpritesRenderer _spritesRenderer;
         private IShapesRenderer _shapesRenderer;
         private FireworkEnvironment _fireworkEnvironment;
+        private List<IShape> _stars;
 
         private RenderTarget2D _renderTarget;
         private Texture2D _fadeTexture;
@@ -42,7 +44,9 @@ namespace FireworksSimulator
 
         protected override void Initialize()
         {
+            _stars = new List<IShape>();
             _customKeyboard = CustomKeyboard.Instance;
+            _customMouse = CustomMouse.Instance;
             _fireworkEnvironment = new FireworkEnvironment();
             base.Initialize();
         }
@@ -73,6 +77,17 @@ namespace FireworksSimulator
         protected override void Update(GameTime gameTime)
         {
             _customKeyboard.Update();
+            _customMouse.Update();
+            if (_customMouse.IsLeftButtonClicked())
+            {
+                Vector2? pos = _customMouse.GetScreenPosition(_screen);
+                if (pos.HasValue)
+                {
+                    Vector2 p = pos.Value;
+                    _stars.Add(ShapesFactory.CreateStar(p.X, p.Y, 50f, 15f, Colour.RandomColour()));
+                }
+            } // To test star shape
+
 
             if (_customKeyboard.IsKeyClicked(Keys.Space))
             {
@@ -94,6 +109,11 @@ namespace FireworksSimulator
                 var firework = FireworkFactory.CreateStarFirework();
                 _fireworkEnvironment.AddFirework(firework);
             }
+            if(_customKeyboard.IsKeyClicked(Keys.T))
+            {
+                var firework = FireworkFactory.CreateSpiralExplosionFirework();
+                _fireworkEnvironment.AddFirework(firework);
+            }
 
             _fireworkEnvironment.Update();
 
@@ -102,8 +122,9 @@ namespace FireworksSimulator
 
         protected override void Draw(GameTime gameTime)
         {
+            _screen.SetColor(Microsoft.Xna.Framework.Color.Black);
             _screen.Set(); 
-
+            
             _shapesRenderer.Begin();
 
             foreach (var f in _fireworkEnvironment.ActiveFireworks)
@@ -120,6 +141,11 @@ namespace FireworksSimulator
                     }
                 }
             }
+            foreach (var star in _stars)
+            {
+                _shapesRenderer.DrawShape(star, 0.8f);
+            }
+
 
             _shapesRenderer.End();
             _spritesRenderer.Begin(true);
