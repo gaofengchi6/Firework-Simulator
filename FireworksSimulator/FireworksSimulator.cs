@@ -122,9 +122,15 @@ namespace FireworksSimulator
 
         protected override void Draw(GameTime gameTime)
         {
-            _screen.SetColor(Microsoft.Xna.Framework.Color.Black);
-            _screen.Set(); 
-            
+            GraphicsDevice.SetRenderTarget(_renderTarget);
+            _spritesRenderer.Begin(true);
+            _spritesRenderer.Draw(
+                _fadeTexture,
+                new Rectangle(0, 0, _screen.Width, _screen.Height),
+                Color.Black * 0.1f
+            );
+            _spritesRenderer.End();
+
             _shapesRenderer.Begin();
 
             foreach (var f in _fireworkEnvironment.ActiveFireworks)
@@ -146,13 +152,14 @@ namespace FireworksSimulator
                 _shapesRenderer.DrawShape(star, 0.8f);
             }
 
-
             _shapesRenderer.End();
+            _screen.Set();
+            GraphicsDevice.Clear(Color.Black);
             _spritesRenderer.Begin(true);
             _spritesRenderer.Draw(
-                _fadeTexture,
+                _renderTarget,
                 new Rectangle(0, 0, _screen.Width, _screen.Height),
-                Color.Black * 0.1f
+                Color.White
             );
             _spritesRenderer.End();
 
