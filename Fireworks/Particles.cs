@@ -18,13 +18,16 @@ namespace Fireworks
 
         public bool Done => _lifespan <= 0;
 
-        public Particle(float x, float y, Colour colour, float initialLifespan, Vector initialVelocity)
+        private readonly GravityWell _gravityWell;
+
+        public Particle(float x, float y, Colour colour, float initialLifespan, Vector initialVelocity, GravityWell gravityWell = null)
         {
             Position = new Vector(x, y);
             Velocity = initialVelocity;
             Acceleration = new Vector(0f, 0f);
             Colour = colour;
             _lifespan = initialLifespan;
+            _gravityWell = gravityWell;
 
             Circle = ShapesFactory.CreateCircle(x, y, 2f, colour, 10);
         }
@@ -32,6 +35,15 @@ namespace Fireworks
         public void ApplyGravity()
         {
             Acceleration = _gravity;
+        }
+
+        public void ApplyGravityWellForce()
+        {
+            if (_gravityWell != null && _gravityWell.IsActive)
+            {
+                Vector wellForce = _gravityWell.CalculateForce(Position);
+                Acceleration += wellForce;
+            }
         }
 
 
@@ -44,6 +56,7 @@ namespace Fireworks
         public void Update()
         {
             ApplyGravity();
+            ApplyGravityWellForce();
 
             Velocity += Acceleration;
             Position += Velocity;

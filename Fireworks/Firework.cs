@@ -7,14 +7,16 @@ internal class Firework : IFirework
     private static readonly Random _random = new Random();
     private readonly int _width, _height;
     private readonly IExplosionPattern _pattern;
+    private readonly GravityWell _gravityWell;
     public IParticle Launcher { get; set; }
     public bool Exploded { get; private set; }
     public List<IParticle> Particles { get; private set; }
-    public Firework(int width, int height, Colour colour, IExplosionPattern pattern)
+    public Firework(int width, int height, Colour colour, IExplosionPattern pattern, GravityWell gravityWell = null)
     {
         _width = width;
         _height = height;
         _pattern = pattern;
+        _gravityWell = gravityWell;
         Particles = new List<IParticle>();
 
         float x = _random.Next(0, width);
@@ -23,11 +25,12 @@ internal class Firework : IFirework
 
         Launcher = new Particle(x, y, colour, lifespan, pattern.LaunchVelocity);
     }
-    public Firework(int width, int height, float x, float y, Colour colour, float lifespan, IExplosionPattern pattern)
+    public Firework(int width, int height, float x, float y, Colour colour, float lifespan, IExplosionPattern pattern, GravityWell gravityWell = null)
     {
         _width = width;
         _height = height;
         _pattern = pattern;
+        _gravityWell = gravityWell;
         Particles = new List<IParticle>();
 
         Launcher = new Particle(x, y, colour, lifespan, pattern.LaunchVelocity);
@@ -85,7 +88,8 @@ internal class Firework : IFirework
                 Launcher.Position.Y,
                 Colour.RandomColour(),
                 _random.Next(15, 100),
-                baseVelocity + explosionVel
+                baseVelocity + explosionVel,
+                _gravityWell
             );
 
             Particles.Add(particle);
