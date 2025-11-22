@@ -30,6 +30,8 @@ namespace FireworksSimulator
 
         private readonly Random _random = new Random();
 
+        private GravityWell _gravityWell;
+
         public FireworksSimulator()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -48,6 +50,7 @@ namespace FireworksSimulator
             _customKeyboard = CustomKeyboard.Instance;
             _customMouse = CustomMouse.Instance;
             _fireworkEnvironment = new FireworkEnvironment();
+            _gravityWell = new GravityWell();
             base.Initialize();
         }
 
@@ -78,46 +81,56 @@ namespace FireworksSimulator
         {
             _customKeyboard.Update();
             _customMouse.Update();
-            if (_customMouse.IsLeftButtonClicked())
-            {
-                Vector2? pos = _customMouse.GetScreenPosition(_screen);
-                if (pos.HasValue)
-                {
-                    Vector2 p = pos.Value;
-                    _stars.Add(ShapesFactory.CreateStar(p.X, p.Y, 50f, 15f, Colour.RandomColour()));
-                }
-            } // To test star shape
-
+            HandleGravityWell();
 
             if (_customKeyboard.IsKeyClicked(Keys.Space))
             {
-                var firework = FireworkFactory.CreateFirework();
+                var firework = FireworkFactory.CreateFirework(_gravityWell);
                 _fireworkEnvironment.AddFirework(firework);
             }
             if (_customKeyboard.IsKeyClicked(Keys.C))
             {
-                var firework = FireworkFactory.CreateCircleFirework();
+                var firework = FireworkFactory.CreateCircleFirework(_gravityWell);
                 _fireworkEnvironment.AddFirework(firework);
             }
             if (_customKeyboard.IsKeyClicked(Keys.R))
             {
-                var firework = FireworkFactory.CreateRectangleFireWork();
+                var firework = FireworkFactory.CreateRectangleFireWork(_gravityWell);
                 _fireworkEnvironment.AddFirework(firework);
             }
             if(_customKeyboard.IsKeyClicked(Keys.Q))
             {
-                var firework = FireworkFactory.CreateStarFirework();
+                var firework = FireworkFactory.CreateStarFirework(_gravityWell);
                 _fireworkEnvironment.AddFirework(firework);
             }
             if(_customKeyboard.IsKeyClicked(Keys.T))
             {
-                var firework = FireworkFactory.CreateSpiralExplosionFirework();
+                var firework = FireworkFactory.CreateSpiralExplosionFirework(_gravityWell);
                 _fireworkEnvironment.AddFirework(firework);
             }
 
             _fireworkEnvironment.Update();
 
             base.Update(gameTime);
+        }
+        private void HandleGravityWell()
+        {
+            Microsoft.Xna.Framework.Vector2? mousePos = _customMouse.GetScreenPosition(_screen);
+
+            if (_customMouse.IsLeftButtonDown())
+            {
+                _gravityWell.IsActive = true;
+
+                if (mousePos.HasValue)
+                {
+                    var pos = new ShapeLibrary.Vector(mousePos.Value.X, mousePos.Value.Y);
+                    _gravityWell.UpdatePosition(pos);
+                }
+            }
+            else
+            {
+                _gravityWell.IsActive = false;
+            }
         }
 
         protected override void Draw(GameTime gameTime)
@@ -147,9 +160,17 @@ namespace FireworksSimulator
                     }
                 }
             }
-            foreach (var star in _stars)
+            if (_gravityWell.IsActive)
             {
-                _shapesRenderer.DrawShape(star, 0.8f);
+                _shapesRenderer.DrawShape(_gravityWell.Circle, 2.0f);
+                var effectCircle = ShapesFactory.CreateCircle(
+                    _gravityWell.Position.X,
+                    _gravityWell.Position.Y,
+                    _gravityWell.Radius,
+                    Colour.RandomColour(),
+                    32
+                );
+                _shapesRenderer.DrawShape(effectCircle, 1.0f);
             }
 
             _shapesRenderer.End();
