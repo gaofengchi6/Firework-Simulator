@@ -3,6 +3,7 @@ using ShapeLibrary;
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("FireworksTests")]
+[assembly: InternalsVisibleTo("FireworksSimulationBenchmarking")]
 namespace Fireworks
 {
     internal class Particle : IParticle
