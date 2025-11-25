@@ -15,7 +15,7 @@ namespace Fireworks
             var pattern = new ShapeExplosionPattern(circle, magnitude: 5f);
             return new Firework(1280, 720, Colour.RandomColour(), pattern, gravityWell);
         }
-        public static IFirework CreateRectangleFireWork(GravityWell gravityWell = null)
+        public static IFirework CreateRectangleFirework(GravityWell gravityWell = null)
         {
             var rectangle = ShapesFactory.CreateRectangle(0, 0, (float)_random.Next(10, 50), (float)_random.Next(10, 50), Colour.RandomColour());
             var pattern = new ShapeExplosionPattern(rectangle, magnitude: 5f, 4);

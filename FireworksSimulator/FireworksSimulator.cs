@@ -31,6 +31,7 @@ namespace FireworksSimulator
         private readonly Random _random = new Random();
 
         private GravityWell _gravityWell;
+        private SequenceRecorder _sequenceRecorder;
 
         public FireworksSimulator()
         {
@@ -51,6 +52,7 @@ namespace FireworksSimulator
             _customMouse = CustomMouse.Instance;
             _fireworkEnvironment = new FireworkEnvironment();
             _gravityWell = new GravityWell();
+            _sequenceRecorder = new SequenceRecorder(_fireworkEnvironment, _gravityWell);
             base.Initialize();
         }
 
@@ -81,7 +83,9 @@ namespace FireworksSimulator
         {
             _customKeyboard.Update();
             _customMouse.Update();
+            _sequenceRecorder.Update((float)gameTime.ElapsedGameTime.TotalSeconds);
             HandleGravityWell();
+            HandleSequenceRecording();
 
             if (_customKeyboard.IsKeyClicked(Keys.Space))
             {
@@ -95,7 +99,7 @@ namespace FireworksSimulator
             }
             if (_customKeyboard.IsKeyClicked(Keys.R))
             {
-                var firework = FireworkFactory.CreateRectangleFireWork(_gravityWell);
+                var firework = FireworkFactory.CreateRectangleFirework(_gravityWell);
                 _fireworkEnvironment.AddFirework(firework);
             }
             if(_customKeyboard.IsKeyClicked(Keys.Q))
@@ -130,6 +134,30 @@ namespace FireworksSimulator
             else
             {
                 _gravityWell.IsActive = false;
+            }
+        }
+        private void HandleSequenceRecording()
+        {
+            if (_customKeyboard.IsKeyClicked(Keys.P))
+            {
+                if (_sequenceRecorder.IsRecording)
+                    _sequenceRecorder.StopRecording();
+                else if (!_sequenceRecorder.IsPlaying)
+                    _sequenceRecorder.StartRecording();
+            }
+            if (_customKeyboard.IsKeyClicked(Keys.Enter))
+            {
+                if (_sequenceRecorder.IsPlaying)
+                    _sequenceRecorder.StopPlayback();
+                else if (!_sequenceRecorder.IsRecording)
+                    _sequenceRecorder.StartPlayback();
+            }
+            if (_sequenceRecorder.IsRecording)
+            {
+                if (_customKeyboard.IsKeyClicked(Keys.C)) _sequenceRecorder.AddEvent("circle");
+                if (_customKeyboard.IsKeyClicked(Keys.S)) _sequenceRecorder.AddEvent("star");
+                if (_customKeyboard.IsKeyClicked(Keys.R)) _sequenceRecorder.AddEvent("rectangle");
+                if (_customKeyboard.IsKeyClicked(Keys.T)) _sequenceRecorder.AddEvent("spiral");
             }
         }
 
@@ -183,7 +211,6 @@ namespace FireworksSimulator
                 Color.White
             );
             _spritesRenderer.End();
-
             _screen.UnSet();
             _screen.Present(_spritesRenderer, true);
 
