@@ -9,7 +9,7 @@ internal class Firework : IFirework
     private readonly IExplosionPattern _pattern;
     private readonly GravityWell _gravityWell;
     public IParticle Launcher { get; set; }
-    public bool Exploded { get; private set; }
+    public bool Exploded { get; set; }
     public List<IParticle> Particles { get; private set; }
     public Firework(int width, int height, Colour colour, IExplosionPattern pattern, GravityWell gravityWell = null)
     {

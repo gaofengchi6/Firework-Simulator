@@ -23,7 +23,8 @@ build_release:
 test:
   stage: test
   script:
-    - dotnet test ShapeLibraryTests/ShapeLibraryTests.csproj -c Release --logger "trx;LogFileName=test_results.trx" --no-build
+    - dotnet test ShapeLibraryTests/ShapeLibraryTests.csproj -c Release --logger "trx;LogFileName=test_results_shapes.trx" --no-build
+    - dotnet test FireworksTests/FireworksTests.csproj -c Release --logger "trx;LogFileName=test_results_fireworks.trx" --no-build
   artifacts:
     when: always
     paths:
