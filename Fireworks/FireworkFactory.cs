@@ -11,14 +11,14 @@ namespace Fireworks
         }
         public static IFirework CreateCircleFirework(GravityWell gravityWell = null)
         {
-            var circle = ShapesFactory.CreateCircle(0, 0,(float) _random.Next(10,50), Colour.RandomColour(), 60);
+            var circle = ShapesFactory.CreateCircle(0, 0,(float) _random.Next(10,50), Colour.RandomColour(), 20); // Reduce number of points for performance
             var pattern = new ShapeExplosionPattern(circle, magnitude: 5f);
             return new Firework(1280, 720, Colour.RandomColour(), pattern, gravityWell);
         }
         public static IFirework CreateRectangleFirework(GravityWell gravityWell = null)
         {
             var rectangle = ShapesFactory.CreateRectangle(0, 0, (float)_random.Next(10, 50), (float)_random.Next(10, 50), Colour.RandomColour());
-            var pattern = new ShapeExplosionPattern(rectangle, magnitude: 5f, 4);
+            var pattern = new ShapeExplosionPattern(rectangle, magnitude: 5f, 5);
             return new Firework(1280, 720, Colour.RandomColour(), pattern, gravityWell);
         }
         public static IFirework CreateStarFirework(GravityWell gravityWell = null)

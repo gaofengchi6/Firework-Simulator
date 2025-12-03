@@ -40,7 +40,7 @@ internal class Firework : IFirework
         if (!Exploded)
         {
             Launcher.Update();
-            if (Launcher.Done)
+            if (Launcher.Done || Launcher.Velocity.Y >= 0)
                 Explode();
         }
         else

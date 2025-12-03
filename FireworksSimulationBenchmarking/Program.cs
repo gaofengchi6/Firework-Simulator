@@ -83,7 +83,6 @@ namespace FireworksSimulationBenchmarking
                         break;
                     }
                 }
-                await Task.Delay(1);
             }
             stopwatch.Stop();
             return new BenchmarkResult
@@ -180,7 +179,6 @@ namespace FireworksSimulationBenchmarking
             Console.WriteLine($"Average Time to Update:  {average.UpdateTimeMs:F2}ms");
             Console.WriteLine($"Average Total Time:      {average.TotalTimeMs:F2}ms");
             Console.WriteLine($"Average Frames:          {average.Frames}");
-            Console.WriteLine($"Average Completed:       {average.FireworksCompleted}/{config.FireworkCount}");
 
             var stdDev = CalculateStandardDeviation(allResults.Select(r => r.TotalTimeMs).ToList());
             Console.WriteLine($"Standard Deviation:      {stdDev:F2}ms");

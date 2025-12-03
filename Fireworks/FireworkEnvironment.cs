@@ -20,13 +20,6 @@ namespace Fireworks
                 if (_fireworks[i].Exploded && _fireworks[i].Particles.Count == 0)
                     _fireworks.RemoveAt(i);
             }
-            Clear();
-        }
-
-        public void Clear()
-        {
-            if (_fireworks.Count > 50)
-                _fireworks.Clear();
         }
 
         public List<IFirework> ActiveFireworks => _fireworks;
