@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Threading.Tasks;
+using System.Linq;
 using Fireworks;
 using ShapeLibrary;
 
@@ -11,7 +11,7 @@ namespace FireworksSimulationBenchmarking
     {
         private static readonly Random _random = new Random();
 
-        static async Task Main(string[] args)
+        static void Main(string[] args)
         {
             Console.WriteLine("Fireworks Simulation Benchmarking Tool");
             Console.WriteLine("==============================================");
@@ -38,10 +38,13 @@ namespace FireworksSimulationBenchmarking
                 for (int run = 1; run <= numberOfRuns; run++)
                 {
                     Console.Write($"Run {run}/{numberOfRuns}... ");
-                    var result = await RunBenchmark(benchmark);
+                    if (run == 1)
+                    {
+                        RunBenchmark(benchmark);
+                    }
+                    var result = RunBenchmark(benchmark);
                     results.Add(result);
                     Console.WriteLine($"Completed in {result.TotalTimeMs:F2}ms");
-                    await Task.Delay(100);
                 }
 
                 var averageResult = CalculateAverageResults(results);
@@ -53,7 +56,8 @@ namespace FireworksSimulationBenchmarking
             Console.WriteLine("All benchmarks completed! Press any key to exit...");
             Console.ReadKey(true);
         }
-        private static async Task<BenchmarkResult> RunBenchmark(BenchmarkConfig config)
+
+        private static BenchmarkResult RunBenchmark(BenchmarkConfig config)
         {
             var stopwatch = new Stopwatch();
             var environment = new FireworkEnvironment();
@@ -97,7 +101,6 @@ namespace FireworksSimulationBenchmarking
 
         private static IFirework CreateFireworkByType(string type, int index)
         {
-            // create fireworks at different positions
             float x = 100 + (index % 10) * 100;
             var colour = new Colour(
                 _random.Next(100, 255),
@@ -136,7 +139,6 @@ namespace FireworksSimulationBenchmarking
 
         private static IFirework CreateMixedFirework(float x, Colour colour, int index)
         {
-            // different types of fire work
             return (index % 4) switch
             {
                 0 => CreateCircleFirework(x, colour),
