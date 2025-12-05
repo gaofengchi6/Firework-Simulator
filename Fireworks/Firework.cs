@@ -1,32 +1,36 @@
 using ShapeLibrary;
 using System.Diagnostics;
 namespace Fireworks;
-sealed class Firework : IFirework
+
+internal class Firework : IFirework
 {
-    private static readonly Random random = new Random();
+    private static readonly Random _random = new Random();
     private readonly int _width, _height;
     private readonly IExplosionPattern _pattern;
+    private readonly GravityWell _gravityWell;
     public IParticle Launcher { get; set; }
-    public bool Exploded { get; private set; }
+    public bool Exploded { get; set; }
     public List<IParticle> Particles { get; private set; }
-    public Firework(int width, int height, Colour colour, IExplosionPattern pattern)
+    public Firework(int width, int height, Colour colour, IExplosionPattern pattern, GravityWell gravityWell = null)
     {
         _width = width;
         _height = height;
         _pattern = pattern;
+        _gravityWell = gravityWell;
         Particles = new List<IParticle>();
 
-        float x = random.Next(0, width);
+        float x = _random.Next(0, width);
         float y = height;
-        float lifespan = random.Next(15, 100); 
+        float lifespan = _random.Next(15, 100);
 
         Launcher = new Particle(x, y, colour, lifespan, pattern.LaunchVelocity);
     }
-    public Firework(int width, int height, float x, float y, Colour colour, float lifespan, IExplosionPattern pattern)
+    public Firework(int width, int height, float x, float y, Colour colour, float lifespan, IExplosionPattern pattern, GravityWell gravityWell = null)
     {
         _width = width;
         _height = height;
         _pattern = pattern;
+        _gravityWell = gravityWell;
         Particles = new List<IParticle>();
 
         Launcher = new Particle(x, y, colour, lifespan, pattern.LaunchVelocity);
@@ -36,7 +40,7 @@ sealed class Firework : IFirework
         if (!Exploded)
         {
             Launcher.Update();
-            if (Launcher.Done)
+            if (Launcher.Done || Launcher.Velocity.Y >= 0)
                 Explode();
         }
         else
@@ -56,20 +60,39 @@ sealed class Firework : IFirework
     {
         Exploded = true;
         var baseVelocity = Launcher.Velocity;
+
         for (int i = 0; i < _pattern.NumberOfParticles; i++)
         {
-            Vector explosionVel = new ExplosionPattern().ExplosionVelocity;
+            Vector explosionVel;
+
+            if (_pattern is ShapeExplosionPattern shapePattern)
+            {
+                explosionVel = shapePattern.ExplosionDirections[i];
+            }
+            else if (_pattern is SpiralExplosionPattern spiralPattern)
+            {
+                explosionVel = spiralPattern.ExplosionDirections[i];
+            }
+            else
+            {
+                float angle = (float)(i * (2 * Math.PI / _pattern.NumberOfParticles));
+                float speed = (float)(_random.NextDouble() * 3 + 2);
+                explosionVel = new Vector(
+                    (float)Math.Cos(angle) * speed,
+                    (float)Math.Sin(angle) * speed
+                );
+            }
 
             var particle = new Particle(
                 Launcher.Position.X,
                 Launcher.Position.Y,
                 Colour.RandomColour(),
-                100f,
-                explosionVel
+                _random.Next(15, 100),
+                baseVelocity + explosionVel,
+                _gravityWell
             );
 
             Particles.Add(particle);
         }
     }
-
 }
